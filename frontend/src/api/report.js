@@ -43,6 +43,14 @@ export const getReport = (reportId) => {
 }
 
 /**
+ * 获取工作台结构化报告数据
+ * @param {string} reportId
+ */
+export const getWorkbenchReport = (reportId) => {
+  return service.get(`/api/report/${reportId}/workbench`)
+}
+
+/**
  * 与 Report Agent 对话
  * @param {Object} data - { simulation_id, message, chat_history? }
  */

@@ -1,7 +1,8 @@
-"""Zep Graph 分页读取工具。
+"""Zep Graph 페이지네이션 읽기 도구。
 
-Zep 的 node/edge 列表接口使用 UUID cursor 分页，
-本模块封装自动翻页逻辑（含单页重试），对调用方透明地返回完整列表。
+Zep의 node/edge 목록 인터페이스는 UUID 커서 페이지네이션을 사용하며,
+본 모듈은 자동 페이지 전환 로직（단일 페이지 재시도 포함）을 캡슐화하여
+호출자에게 투명하게 완전한 목록을 반환합니다。
 """
 
 from __future__ import annotations
@@ -31,9 +32,9 @@ def _fetch_page_with_retry(
     page_description: str = "page",
     **kwargs: Any,
 ) -> list[Any]:
-    """单页请求，失败时指数退避重试。仅重试网络/IO类瞬态错误。"""
+    """단일 페이지 요청，실패 시 지수 백오프 재시도。네트워크/IO 계열 일시적 오류만 재시도합니다。"""
     if max_retries < 1:
-        raise ValueError("max_retries must be >= 1")
+        raise ValueError("max_retries는 1 이상이어야 합니다")
 
     last_exception: Exception | None = None
     delay = retry_delay
@@ -45,12 +46,12 @@ def _fetch_page_with_retry(
             last_exception = e
             if attempt < max_retries - 1:
                 logger.warning(
-                    f"Zep {page_description} attempt {attempt + 1} failed: {str(e)[:100]}, retrying in {delay:.1f}s..."
+                    f"Zep {page_description} 요청 {attempt + 1}회차 실패: {str(e)[:100]}, {delay:.1f}초 후 재시도합니다..."
                 )
                 time.sleep(delay)
                 delay *= 2
             else:
-                logger.error(f"Zep {page_description} failed after {max_retries} attempts: {str(e)}")
+                logger.error(f"Zep {page_description} 요청이 {max_retries}회 재시도 후에도 실패했습니다: {str(e)}")
 
     assert last_exception is not None
     raise last_exception
@@ -64,7 +65,7 @@ def fetch_all_nodes(
     max_retries: int = _DEFAULT_MAX_RETRIES,
     retry_delay: float = _DEFAULT_RETRY_DELAY,
 ) -> list[Any]:
-    """分页获取图谱节点，最多返回 max_items 条（默认 2000）。每页请求自带重试。"""
+    """그래프 노드를 페이지네이션으로 가져오며，최대 max_items개（기본값 2000）를 반환합니다。각 페이지 요청은 재시도를 포함합니다。"""
     all_nodes: list[Any] = []
     cursor: str | None = None
     page_num = 0
@@ -89,14 +90,14 @@ def fetch_all_nodes(
         all_nodes.extend(batch)
         if len(all_nodes) >= max_items:
             all_nodes = all_nodes[:max_items]
-            logger.warning(f"Node count reached limit ({max_items}), stopping pagination for graph {graph_id}")
+            logger.warning(f"노드 수가 제한값({max_items})에 도달해 그래프 {graph_id}의 페이지네이션을 중단합니다")
             break
         if len(batch) < page_size:
             break
 
         cursor = getattr(batch[-1], "uuid_", None) or getattr(batch[-1], "uuid", None)
         if cursor is None:
-            logger.warning(f"Node missing uuid field, stopping pagination at {len(all_nodes)} nodes")
+            logger.warning(f"노드에 uuid 필드가 없어 {len(all_nodes)}개에서 페이지네이션을 중단합니다")
             break
 
     return all_nodes
@@ -109,7 +110,7 @@ def fetch_all_edges(
     max_retries: int = _DEFAULT_MAX_RETRIES,
     retry_delay: float = _DEFAULT_RETRY_DELAY,
 ) -> list[Any]:
-    """分页获取图谱所有边，返回完整列表。每页请求自带重试。"""
+    """그래프의 모든 엣지를 페이지네이션으로 가져오며，전체 목록을 반환합니다。각 페이지 요청은 재시도를 포함합니다。"""
     all_edges: list[Any] = []
     cursor: str | None = None
     page_num = 0
@@ -137,7 +138,7 @@ def fetch_all_edges(
 
         cursor = getattr(batch[-1], "uuid_", None) or getattr(batch[-1], "uuid", None)
         if cursor is None:
-            logger.warning(f"Edge missing uuid field, stopping pagination at {len(all_edges)} edges")
+            logger.warning(f"엣지에 uuid 필드가 없어 {len(all_edges)}개에서 페이지네이션을 중단합니다")
             break
 
     return all_edges

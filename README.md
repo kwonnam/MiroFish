@@ -1,10 +1,10 @@
-<div align="center">
+span
 
 <img src="./static/image/MiroFish_logo_compressed.jpeg" alt="MiroFish Logo" width="75%"/>
 
 <a href="https://trendshift.io/repositories/16144" target="_blank"><img src="https://trendshift.io/api/badge/repositories/16144" alt="666ghj%2FMiroFish | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 
-简洁通用的群体智能引擎，预测万物
+간결하고 범용적인 군집 지능 엔진, 무엇이든 예측합니다
 </br>
 <em>A Simple and Universal Swarm Intelligence Engine, Predicting Anything</em>
 
@@ -20,179 +20,183 @@
 [![X](https://img.shields.io/badge/X-Follow-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/mirofish_ai)
 [![Instagram](https://img.shields.io/badge/Instagram-Follow-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://www.instagram.com/mirofish_ai/)
 
-[English](./README-EN.md) | [中文文档](./README.md)
+[한국어](./README.md) | [English](./README-EN.md) | [中文](./README-ZH.md)
 
 </div>
 
-## ⚡ 项目概述
+## ⚡ 프로젝트 개요
 
-**MiroFish** 是一款基于多智能体技术的新一代 AI 预测引擎。通过提取现实世界的种子信息（如突发新闻、政策草案、金融信号），自动构建出高保真的平行数字世界。在此空间内，成千上万个具备独立人格、长期记忆与行为逻辑的智能体进行自由交互与社会演化。你可透过「上帝视角」动态注入变量，精准推演未来走向——**让未来在数字沙盘中预演，助决策在百战模拟后胜出**。
+**MiroFish** 는 멀티 에이전트 기술을 기반으로 한 차세대 AI 예측 엔진입니다. 현실 세계의 씨앗 정보(예: 속보 뉴스, 정책 초안, 금융 신호)를 추출해 고충실도의 평행 디지털 세계를 자동으로 구축합니다. 이 공간 안에서 독립적인 성격, 장기 기억, 행동 로직을 갖춘 수천 개의 에이전트가 자유롭게 상호작용하며 사회적으로 진화합니다. 사용자는 "신의 시점"에서 변수를 동적으로 주입해 미래의 흐름을 정밀하게 시뮬레이션할 수 있습니다. 즉, **디지털 샌드박스에서 미래를 미리 연습하고, 수많은 시뮬레이션을 거친 뒤 더 나은 의사결정을 내릴 수 있습니다**.
 
-> 你只需：上传种子材料（数据分析报告或者有趣的小说故事），并用自然语言描述预测需求</br>
-> MiroFish 将返回：一份详尽的预测报告，以及一个可深度交互的高保真数字世界
+> 준비할 것은 단 두 가지입니다: 씨앗 자료(데이터 분석 보고서나 흥미로운 소설 이야기)를 업로드하고, 예측하고 싶은 요구사항을 자연어로 설명하세요.</br>
+> MiroFish는 상세한 예측 보고서와 깊이 있게 상호작용할 수 있는 고충실도 디지털 세계를 반환합니다.
 
-### 我们的愿景
+### 우리의 비전
 
-MiroFish 致力于打造映射现实的群体智能镜像，通过捕捉个体互动引发的群体涌现，突破传统预测的局限：
+MiroFish는 현실을 비추는 군집 지능 거울을 만드는 것을 목표로 합니다. 개인 간 상호작용이 만들어내는 집단적 창발을 포착해 기존 예측 방식의 한계를 넘어섭니다.
 
-- **于宏观**：我们是决策者的预演实验室，让政策与公关在零风险中试错
-- **于微观**：我们是个人用户的创意沙盘，无论是推演小说结局还是探索脑洞，皆可有趣、好玩、触手可及
+- **거시적 관점에서**: 정책과 PR 전략을 무위험 환경에서 시험할 수 있는 의사결정 리허설 실험실입니다.
+- **미시적 관점에서**: 소설의 결말을 추론하거나 상상력을 실험하는 등 누구나 재미있고 쉽게 접근할 수 있는 창의적 샌드박스입니다.
 
-从严肃预测到趣味仿真，我们让每一个如果都能看见结果，让预测万物成为可能。
+진지한 예측부터 유쾌한 시뮬레이션까지, MiroFish는 모든 "만약"에 대한 결과를 볼 수 있게 하며 무엇이든 예측할 수 있는 가능성을 엽니다.
 
-## 🌐 在线体验
+## 🌐 온라인 체험
 
-欢迎访问在线 Demo 演示环境，体验我们为你准备的一次关于热点舆情事件的推演预测：[mirofish-live-demo](https://666ghj.github.io/mirofish-demo/)
+온라인 데모 환경에서 MiroFish가 준비한 핫이슈 여론 사건 예측 시뮬레이션을 직접 체험해 보세요: [mirofish-live-demo](https://666ghj.github.io/mirofish-demo/)
 
-## 📸 系统截图
+## 📸 시스템 스크린샷
 
 <div align="center">
 <table>
 <tr>
-<td><img src="./static/image/Screenshot/运行截图1.png" alt="截图1" width="100%"/></td>
-<td><img src="./static/image/Screenshot/运行截图2.png" alt="截图2" width="100%"/></td>
+<td><img src="./static/image/Screenshot/运行截图1.png" alt="스크린샷 1" width="100%"/></td>
+<td><img src="./static/image/Screenshot/运行截图2.png" alt="스크린샷 2" width="100%"/></td>
 </tr>
 <tr>
-<td><img src="./static/image/Screenshot/运行截图3.png" alt="截图3" width="100%"/></td>
-<td><img src="./static/image/Screenshot/运行截图4.png" alt="截图4" width="100%"/></td>
+<td><img src="./static/image/Screenshot/运行截图3.png" alt="스크린샷 3" width="100%"/></td>
+<td><img src="./static/image/Screenshot/运行截图4.png" alt="스크린샷 4" width="100%"/></td>
 </tr>
 <tr>
-<td><img src="./static/image/Screenshot/运行截图5.png" alt="截图5" width="100%"/></td>
-<td><img src="./static/image/Screenshot/运行截图6.png" alt="截图6" width="100%"/></td>
+<td><img src="./static/image/Screenshot/运行截图5.png" alt="스크린샷 5" width="100%"/></td>
+<td><img src="./static/image/Screenshot/运行截图6.png" alt="스크린샷 6" width="100%"/></td>
 </tr>
 </table>
 </div>
 
-## 🎬 演示视频
+## 🎬 데모 영상
 
-### 1. 武汉大学舆情推演预测 + MiroFish项目讲解
+### 1. 우한대학교 여론 시뮬레이션 + MiroFish 프로젝트 소개
 
 <div align="center">
 <a href="https://www.bilibili.com/video/BV1VYBsBHEMY/" target="_blank"><img src="./static/image/武大模拟演示封面.png" alt="MiroFish Demo Video" width="75%"/></a>
 
-点击图片查看使用微舆BettaFish生成的《武大舆情报告》进行预测的完整演示视频
+이미지를 클릭하면 BettaFish가 생성한 "우한대학교 여론 보고서"를 기반으로 예측을 수행하는 전체 데모 영상을 볼 수 있습니다.
+
 </div>
 
-### 2. 《红楼梦》失传结局推演预测
+### 2. 《홍루몽》 유실 결말 시뮬레이션 예측
 
 <div align="center">
 <a href="https://www.bilibili.com/video/BV1cPk3BBExq" target="_blank"><img src="./static/image/红楼梦模拟推演封面.jpg" alt="MiroFish Demo Video" width="75%"/></a>
 
-点击图片查看基于《红楼梦》前80回数十万字，MiroFish深度预测失传结局
+이미지를 클릭하면 《홍루몽》 앞선 80회의 방대한 분량을 바탕으로 MiroFish가 유실된 결말을 심층 예측하는 영상을 볼 수 있습니다.
+
 </div>
 
-> **金融方向推演预测**、**时政要闻推演预测**等示例陆续更新中...
+> **금융 분야 예측**, **시사 뉴스 예측** 등 더 많은 예시는 계속 업데이트되고 있습니다.
 
-## 🔄 工作流程
+## 🔄 워크플로우
 
-1. **图谱构建**：现实种子提取 & 个体与群体记忆注入 & GraphRAG构建
-2. **环境搭建**：实体关系抽取 & 人设生成 & 环境配置Agent注入仿真参数
-3. **开始模拟**：双平台并行模拟 & 自动解析预测需求 & 动态更新时序记忆
-4. **报告生成**：ReportAgent拥有丰富的工具集与模拟后环境进行深度交互
-5. **深度互动**：与模拟世界中的任意一位进行对话 & 与ReportAgent进行对话
+1. **그래프 구축**: 현실 세계의 씨앗 정보 추출, 개인 및 집단 기억 주입, GraphRAG 구축
+2. **환경 구성**: 엔터티 관계 추출, 페르소나 생성, 환경 설정 에이전트를 통한 시뮬레이션 파라미터 주입
+3. **시뮬레이션 실행**: 두 플랫폼 병렬 시뮬레이션, 예측 요구 자동 해석, 시계열 기억의 동적 업데이트
+4. **보고서 생성**: 풍부한 도구를 갖춘 ReportAgent가 시뮬레이션 이후 환경과 깊이 상호작용
+5. **심층 상호작용**: 시뮬레이션 세계의 임의의 개체와 대화하거나 ReportAgent와 대화
 
-## 🚀 快速开始
+## 🚀 빠른 시작
 
-### 一、源码部署（推荐）
+### 1. 소스 코드 배포(권장)
 
-#### 前置要求
+#### 사전 요구사항
 
-| 工具 | 版本要求 | 说明 | 安装检查 |
-|------|---------|------|---------|
-| **Node.js** | 18+ | 前端运行环境，包含 npm | `node -v` |
-| **Python** | ≥3.11, ≤3.12 | 后端运行环境 | `python --version` |
-| **uv** | 最新版 | Python 包管理器 | `uv --version` |
 
-#### 1. 配置环境变量
+| 도구        | 버전 요구사항  | 설명                           | 설치 확인          |
+| ----------- | -------------- | ------------------------------ | ------------------ |
+| **Node.js** | 18+            | 프런트엔드 실행 환경, npm 포함 | `node -v`          |
+| **Python**  | ≥3.11, ≤3.12 | 백엔드 실행 환경               | `python --version` |
+| **uv**      | 최신 버전      | Python 패키지 매니저           | `uv --version`     |
+
+#### 1. 환경 변수 설정
 
 ```bash
-# 复制示例配置文件
+# 예제 설정 파일 복사
 cp .env.example .env
 
-# 编辑 .env 文件，填入必要的 API 密钥
+# .env 파일을 편집해 필요한 API 키를 입력
 ```
 
-**必需的环境变量：**
+**필수 환경 변수:**
 
 ```env
-# LLM API配置（支持 OpenAI SDK 格式的任意 LLM API）
-# 推荐使用阿里百炼平台qwen-plus模型：https://bailian.console.aliyun.com/
-# 注意消耗较大，可先进行小于40轮的模拟尝试
+# LLM API 설정(OpenAI SDK 형식을 지원하는 모든 LLM API 사용 가능)
+# 권장 모델: Alibaba Bailian 플랫폼의 qwen-plus https://bailian.console.aliyun.com/
+# 사용량이 큰 편이므로 먼저 40라운드 미만의 시뮬레이션으로 테스트하는 것을 권장합니다
 LLM_API_KEY=your_api_key
 LLM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 LLM_MODEL_NAME=qwen-plus
 
-# Zep Cloud 配置
-# 每月免费额度即可支撑简单使用：https://app.getzep.com/
+# Zep Cloud 설정
+# 월간 무료 할당량만으로도 간단한 사용은 충분합니다: https://app.getzep.com/
 ZEP_API_KEY=your_zep_api_key
 ```
 
-#### 2. 安装依赖
+#### 2. 의존성 설치
 
 ```bash
-# 一键安装所有依赖（根目录 + 前端 + 后端）
+# 모든 의존성을 한 번에 설치(루트 + 프런트엔드 + 백엔드)
 npm run setup:all
 ```
 
-或者分步安装：
+또는 단계별로 설치할 수 있습니다.
 
 ```bash
-# 安装 Node 依赖（根目录 + 前端）
+# Node 의존성 설치(루트 + 프런트엔드)
 npm run setup
 
-# 安装 Python 依赖（后端，自动创建虚拟环境）
+# Python 의존성 설치(백엔드, 가상 환경 자동 생성)
 npm run setup:backend
 ```
 
-#### 3. 启动服务
+#### 3. 서비스 시작
 
 ```bash
-# 同时启动前后端（在项目根目录执行）
+# 프런트엔드와 백엔드를 함께 시작(프로젝트 루트에서 실행)
 npm run dev
 ```
 
-**服务地址：**
-- 前端：`http://localhost:3000`
-- 后端 API：`http://localhost:5001`
+**서비스 주소:**
 
-**单独启动：**
+- 프런트엔드: `http://localhost:3000`
+- 백엔드 API: `http://localhost:5001`
+
+**개별 실행:**
 
 ```bash
-npm run backend   # 仅启动后端
-npm run frontend  # 仅启动前端
+npm run backend   # 백엔드만 시작
+npm run frontend  # 프런트엔드만 시작
 ```
 
-### 二、Docker 部署
+### 2. Docker 배포
 
 ```bash
-# 1. 配置环境变量（同源码部署）
+# 1. 환경 변수 설정(소스 코드 배포와 동일)
 cp .env.example .env
 
-# 2. 拉取镜像并启动
+# 2. 이미지 가져오기 및 시작
 docker compose up -d
 ```
 
-默认会读取根目录下的 `.env`，并映射端口 `3000（前端）/5001（后端）`
+기본적으로 루트 디렉터리의 `.env`를 읽고 `3000(프런트엔드) / 5001(백엔드)` 포트를 매핑합니다.
 
-> 在 `docker-compose.yml` 中已通过注释提供加速镜像地址，可按需替换
+> `docker-compose.yml`에는 더 빠른 이미지 다운로드를 위한 미러 주소가 주석으로 제공되어 있으니 필요에 따라 바꿔 사용할 수 있습니다.
 
-## 📬 更多交流
+## 📬 더 많은 소통
 
 <div align="center">
-<img src="./static/image/QQ群.png" alt="QQ交流群" width="60%"/>
+<img src="./static/image/QQ群.png" alt="QQ Group" width="60%"/>
 </div>
 
 &nbsp;
 
-MiroFish团队长期招募全职/实习，如果你对多Agent应用感兴趣，欢迎投递简历至：**mirofish@shanda.com**
+MiroFish 팀은 상시로 정규직/인턴을 모집하고 있습니다. 멀티 에이전트 시뮬레이션과 LLM 애플리케이션에 관심이 있다면 이력서를 보내 주세요: **mirofish@shanda.com**
 
-## 📄 致谢
+## 📄 감사의 말
 
-**MiroFish 得到了盛大集团的战略支持和孵化！**
+**MiroFish는 Shanda Group의 전략적 지원과 인큐베이팅을 받고 있습니다!**
 
-MiroFish 的仿真引擎由 **[OASIS](https://github.com/camel-ai/oasis)** 驱动，我们衷心感谢 CAMEL-AI 团队的开源贡献！
+MiroFish의 시뮬레이션 엔진은 **[OASIS](https://github.com/camel-ai/oasis)** 를 기반으로 구동됩니다. CAMEL-AI 팀의 오픈소스 기여에 진심으로 감사드립니다.
 
-## 📈 项目统计
+## 📈 프로젝트 통계
 
 <a href="https://www.star-history.com/#666ghj/MiroFish&type=date&legend=top-left">
  <picture>

@@ -15,7 +15,7 @@
             :class="{ active: viewMode === mode }"
             @click="viewMode = mode"
           >
-            {{ { graph: '图谱', split: '双栏', workbench: '工作台' }[mode] }}
+            {{ { graph: '그래프', split: '분할 뷰', workbench: '워크벤치' }[mode] }}
           </button>
         </div>
       </div>
@@ -91,7 +91,7 @@ const viewMode = ref('split') // graph | split | workbench
 
 // Step State
 const currentStep = ref(1) // 1: 图谱构建, 2: 环境搭建, 3: 开始模拟, 4: 报告生成, 5: 深度互动
-const stepNames = ['图谱构建', '环境搭建', '开始模拟', '报告生成', '深度互动']
+const stepNames = ['그래프 구축', '환경 구성', '시뮬레이션 시작', '보고서 생성', '심층 상호작용']
 
 // Data State
 const currentProjectId = ref(route.params.projectId)
@@ -130,16 +130,16 @@ const statusClass = computed(() => {
 })
 
 const statusText = computed(() => {
-  if (error.value) return 'Error'
-  if (currentPhase.value >= 2) return 'Ready'
-  if (currentPhase.value === 1) return 'Building Graph'
-  if (currentPhase.value === 0) return 'Generating Ontology'
-  return 'Initializing'
+  if (error.value) return '오류'
+  if (currentPhase.value >= 2) return '준비 완료'
+  if (currentPhase.value === 1) return '그래프 구성 중'
+  if (currentPhase.value === 0) return '온톨로지 생성 중'
+  return '초기화 중'
 })
 
 // --- Helpers ---
 const addLog = (msg) => {
-  const time = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '.' + new Date().getMilliseconds().toString().padStart(3, '0')
+  const time = new Date().toLocaleTimeString('ko-KR', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '.' + new Date().getMilliseconds().toString().padStart(3, '0')
   systemLogs.value.push({ time, msg })
   // Keep last 100 logs
   if (systemLogs.value.length > 100) {
@@ -159,11 +159,11 @@ const toggleMaximize = (target) => {
 const handleNextStep = (params = {}) => {
   if (currentStep.value < 5) {
     currentStep.value++
-    addLog(`进入 Step ${currentStep.value}: ${stepNames[currentStep.value - 1]}`)
+    addLog(`단계 ${currentStep.value} 진입: ${stepNames[currentStep.value - 1]}`)
     
     // 如果是从 Step 2 进入 Step 3，记录模拟轮数配置
     if (currentStep.value === 3 && params.maxRounds) {
-      addLog(`自定义模拟轮数: ${params.maxRounds} 轮`)
+      addLog(`사용자 지정 시뮬레이션 라운드: ${params.maxRounds}회`)
     }
   }
 }
@@ -171,14 +171,14 @@ const handleNextStep = (params = {}) => {
 const handleGoBack = () => {
   if (currentStep.value > 1) {
     currentStep.value--
-    addLog(`返回 Step ${currentStep.value}: ${stepNames[currentStep.value - 1]}`)
+    addLog(`단계 ${currentStep.value}로 돌아감: ${stepNames[currentStep.value - 1]}`)
   }
 }
 
 // --- Data Logic ---
 
 const initProject = async () => {
-  addLog('Project view initialized.')
+  addLog('프로젝트 화면을 초기화했습니다.')
   if (currentProjectId.value === 'new') {
     await handleNewProject()
   } else {
@@ -188,21 +188,31 @@ const initProject = async () => {
 
 const handleNewProject = async () => {
   const pending = getPendingUpload()
-  if (!pending.isPending || pending.files.length === 0) {
-    error.value = 'No pending files found.'
-    addLog('Error: No pending files found for new project.')
+  if (!pending.isPending || (pending.files.length === 0 && (pending.serverFilePaths || []).length === 0)) {
+    error.value = '대기 중인 업로드 파일이 없습니다.'
+    addLog('신규 프로젝트용 대기 파일이 없습니다.')
     return
   }
-  
+
   try {
     loading.value = true
     currentPhase.value = 0
-    ontologyProgress.value = { message: 'Uploading and analyzing docs...' }
-    addLog('Starting ontology generation: Uploading files...')
-    
+    ontologyProgress.value = { message: '문서를 업로드하고 분석하는 중입니다...' }
+    addLog('온톨로지 생성을 시작합니다. 파일 업로드 중...')
+
     const formData = new FormData()
     pending.files.forEach(f => formData.append('files', f))
+    if (pending.serverFilePaths && pending.serverFilePaths.length > 0) {
+      pending.serverFilePaths.forEach(p => formData.append('server_file_paths', p))
+    }
     formData.append('simulation_requirement', pending.simulationRequirement)
+    // Financial Workbench 확장 메타데이터
+    formData.append('analysis_mode', pending.analysisMode || 'parallel')
+    formData.append('analysis_question', pending.analysisQuestion || '')
+    formData.append('selected_perspective', pending.selectedPerspective || '')
+    formData.append('audience_scope', pending.audienceScope || 'non_personalized')
+    formData.append('confidentiality_mode', pending.confidentialityMode || 'stateless_cloud')
+    formData.append('citation_policy_ack', String(pending.citationPolicyAck || false))
     
     const res = await generateOntology(formData)
     if (res.success) {
@@ -212,15 +222,15 @@ const handleNewProject = async () => {
       
       router.replace({ name: 'Process', params: { projectId: res.data.project_id } })
       ontologyProgress.value = null
-      addLog(`Ontology generated successfully for project ${res.data.project_id}`)
+      addLog(`프로젝트 ${res.data.project_id}의 온톨로지 생성이 완료되었습니다`)
       await startBuildGraph()
     } else {
-      error.value = res.error || 'Ontology generation failed'
-      addLog(`Error generating ontology: ${error.value}`)
+      error.value = res.error || '온톨로지 생성에 실패했습니다'
+      addLog(`온톨로지 생성 실패: ${error.value}`)
     }
   } catch (err) {
     error.value = err.message
-    addLog(`Exception in handleNewProject: ${err.message}`)
+    addLog(`신규 프로젝트 처리 중 예외 발생: ${err.message}`)
   } finally {
     loading.value = false
   }
@@ -229,12 +239,12 @@ const handleNewProject = async () => {
 const loadProject = async () => {
   try {
     loading.value = true
-    addLog(`Loading project ${currentProjectId.value}...`)
+    addLog(`프로젝트 ${currentProjectId.value}를 불러오는 중입니다...`)
     const res = await getProject(currentProjectId.value)
     if (res.success) {
       projectData.value = res.data
       updatePhaseByStatus(res.data.status)
-      addLog(`Project loaded. Status: ${res.data.status}`)
+      addLog(`프로젝트를 불러왔습니다. 상태: ${res.data.status}`)
       
       if (res.data.status === 'ontology_generated' && !res.data.graph_id) {
         await startBuildGraph()
@@ -248,11 +258,11 @@ const loadProject = async () => {
       }
     } else {
       error.value = res.error
-      addLog(`Error loading project: ${res.error}`)
+      addLog(`프로젝트 불러오기 실패: ${res.error}`)
     }
   } catch (err) {
     error.value = err.message
-    addLog(`Exception in loadProject: ${err.message}`)
+    addLog(`프로젝트 불러오기 중 예외 발생: ${err.message}`)
   } finally {
     loading.value = false
   }
@@ -264,33 +274,33 @@ const updatePhaseByStatus = (status) => {
     case 'ontology_generated': currentPhase.value = 0; break;
     case 'graph_building': currentPhase.value = 1; break;
     case 'graph_completed': currentPhase.value = 2; break;
-    case 'failed': error.value = 'Project failed'; break;
+    case 'failed': error.value = '프로젝트 처리에 실패했습니다'; break;
   }
 }
 
 const startBuildGraph = async () => {
   try {
     currentPhase.value = 1
-    buildProgress.value = { progress: 0, message: 'Starting build...' }
-    addLog('Initiating graph build...')
+    buildProgress.value = { progress: 0, message: '그래프 구성을 시작하는 중입니다...' }
+    addLog('그래프 구성을 시작합니다...')
     
     const res = await buildGraph({ project_id: currentProjectId.value })
     if (res.success) {
-      addLog(`Graph build task started. Task ID: ${res.data.task_id}`)
+      addLog(`그래프 구성 작업이 시작되었습니다. 작업 ID: ${res.data.task_id}`)
       startGraphPolling()
       startPollingTask(res.data.task_id)
     } else {
       error.value = res.error
-      addLog(`Error starting build: ${res.error}`)
+      addLog(`구성 시작 실패: ${res.error}`)
     }
   } catch (err) {
     error.value = err.message
-    addLog(`Exception in startBuildGraph: ${err.message}`)
+    addLog(`그래프 구성 시작 중 예외 발생: ${err.message}`)
   }
 }
 
 const startGraphPolling = () => {
-  addLog('Started polling for graph data...')
+  addLog('그래프 데이터 폴링을 시작했습니다...')
   fetchGraphData()
   graphPollTimer = setInterval(fetchGraphData, 10000)
 }
@@ -305,7 +315,7 @@ const fetchGraphData = async () => {
         graphData.value = gRes.data
         const nodeCount = gRes.data.node_count || gRes.data.nodes?.length || 0
         const edgeCount = gRes.data.edge_count || gRes.data.edges?.length || 0
-        addLog(`Graph data refreshed. Nodes: ${nodeCount}, Edges: ${edgeCount}`)
+        addLog(`그래프 데이터를 갱신했습니다. 노드 ${nodeCount}개, 관계 ${edgeCount}개`)
       }
     }
   } catch (err) {
@@ -332,7 +342,7 @@ const pollTaskStatus = async (taskId) => {
       buildProgress.value = { progress: task.progress || 0, message: task.message }
       
       if (task.status === 'completed') {
-        addLog('Graph build task completed.')
+        addLog('그래프 구성 작업이 완료되었습니다.')
         stopPolling()
         stopGraphPolling() // Stop polling, do final load
         currentPhase.value = 2
@@ -346,7 +356,7 @@ const pollTaskStatus = async (taskId) => {
       } else if (task.status === 'failed') {
         stopPolling()
         error.value = task.error
-        addLog(`Graph build task failed: ${task.error}`)
+        addLog(`그래프 구성 작업 실패: ${task.error}`)
       }
     }
   } catch (e) {

@@ -1,67 +1,67 @@
 """
-OASIS 双平台并行模拟预设脚本
-同时运行Twitter和Reddit模拟，读取相同的配置文件
+OASIS 듀얼 플랫폼 병렬 시뮬레이션 사전 설정 스크립트
+Twitter와 Reddit 시뮬레이션을 동시에 실행하며, 동일한 설정 파일을 읽습니다
 
-功能特性:
-- 双平台（Twitter + Reddit）并行模拟
-- 完成模拟后不立即关闭环境，进入等待命令模式
-- 支持通过IPC接收Interview命令
-- 支持单个Agent采访和批量采访
-- 支持远程关闭环境命令
+기능:
+- 듀얼 플랫폼 (Twitter + Reddit) 병렬 시뮬레이션
+- 시뮬레이션 완료 후 환경을 즉시 종료하지 않고 명령 대기 모드로 진입
+- IPC를 통해 Interview 명령 수신 지원
+- 단일 Agent 인터뷰 및 일괄 인터뷰 지원
+- 원격 환경 종료 명령 지원
 
-使用方式:
+사용법:
     python run_parallel_simulation.py --config simulation_config.json
-    python run_parallel_simulation.py --config simulation_config.json --no-wait  # 完成后立即关闭
+    python run_parallel_simulation.py --config simulation_config.json --no-wait  # 완료 후 즉시 종료
     python run_parallel_simulation.py --config simulation_config.json --twitter-only
     python run_parallel_simulation.py --config simulation_config.json --reddit-only
 
-日志结构:
+로그 구조:
     sim_xxx/
     ├── twitter/
-    │   └── actions.jsonl    # Twitter 平台动作日志
+    │   └── actions.jsonl    # Twitter 플랫폼 동작 로그
     ├── reddit/
-    │   └── actions.jsonl    # Reddit 平台动作日志
-    ├── simulation.log       # 主模拟进程日志
-    └── run_state.json       # 运行状态（API 查询用）
+    │   └── actions.jsonl    # Reddit 플랫폼 동작 로그
+    ├── simulation.log       # 메인 시뮬레이션 프로세스 로그
+    └── run_state.json       # 실행 상태 (API 조회용)
 """
 
 # ============================================================
-# 解决 Windows 编码问题：在所有 import 之前设置 UTF-8 编码
-# 这是为了修复 OASIS 第三方库读取文件时未指定编码的问题
+# Windows 인코딩 문제 해결: 모든 import 전에 UTF-8 인코딩 설정
+# OASIS 서드파티 라이브러리가 파일 읽기 시 인코딩을 지정하지 않는 문제 수정용
 # ============================================================
 import sys
 import os
 
 if sys.platform == 'win32':
-    # 设置 Python 默认 I/O 编码为 UTF-8
-    # 这会影响所有未指定编码的 open() 调用
+    # Python 기본 I/O 인코딩을 UTF-8로 설정
+    # 인코딩을 지정하지 않은 모든 open() 호출에 영향을 줍니다
     os.environ.setdefault('PYTHONUTF8', '1')
     os.environ.setdefault('PYTHONIOENCODING', 'utf-8')
-    
-    # 重新配置标准输出流为 UTF-8（解决控制台中文乱码）
+
+    # 표준 출력 스트림을 UTF-8로 재설정 (콘솔 한글 깨짐 해결)
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     if hasattr(sys.stderr, 'reconfigure'):
         sys.stderr.reconfigure(encoding='utf-8', errors='replace')
-    
-    # 强制设置默认编码（影响 open() 函数的默认编码）
-    # 注意：这需要在 Python 启动时就设置，运行时设置可能不生效
-    # 所以我们还需要 monkey-patch 内置的 open 函数
+
+    # 기본 인코딩 강제 설정 (open() 함수의 기본 인코딩에 영향)
+    # 참고: Python 시작 시 설정해야 하며, 런타임 설정은 적용되지 않을 수 있습니다
+    # 따라서 내장 open 함수를 monkey-patch해야 합니다
     import builtins
     _original_open = builtins.open
-    
-    def _utf8_open(file, mode='r', buffering=-1, encoding=None, errors=None, 
+
+    def _utf8_open(file, mode='r', buffering=-1, encoding=None, errors=None,
                    newline=None, closefd=True, opener=None):
         """
-        包装 open() 函数，对于文本模式默认使用 UTF-8 编码
-        这可以修复第三方库（如 OASIS）读取文件时未指定编码的问题
+        open() 함수를 래핑하여 텍스트 모드에서 기본적으로 UTF-8 인코딩 사용
+        서드파티 라이브러리(예: OASIS)가 파일 읽기 시 인코딩을 지정하지 않는 문제 수정
         """
-        # 只对文本模式（非二进制）且未指定编码的情况设置默认编码
+        # 텍스트 모드(비바이너리)이고 인코딩이 지정되지 않은 경우에만 기본 인코딩 설정
         if encoding is None and 'b' not in mode:
             encoding = 'utf-8'
-        return _original_open(file, mode, buffering, encoding, errors, 
+        return _original_open(file, mode, buffering, encoding, errors,
                               newline, closefd, opener)
-    
+
     builtins.open = _utf8_open
 
 import argparse
@@ -77,52 +77,52 @@ from datetime import datetime
 from typing import Dict, Any, List, Optional, Tuple
 
 
-# 全局变量：用于信号处理
+# 전역 변수: 시그널 처리용
 _shutdown_event = None
 _cleanup_done = False
 
-# 添加 backend 目录到路径
-# 脚本固定位于 backend/scripts/ 目录
+# backend 디렉토리를 경로에 추가
+# 스크립트는 항상 backend/scripts/ 디렉토리에 위치합니다
 _scripts_dir = os.path.dirname(os.path.abspath(__file__))
 _backend_dir = os.path.abspath(os.path.join(_scripts_dir, '..'))
 _project_root = os.path.abspath(os.path.join(_backend_dir, '..'))
 sys.path.insert(0, _scripts_dir)
 sys.path.insert(0, _backend_dir)
 
-# 加载项目根目录的 .env 文件（包含 LLM_API_KEY 等配置）
+# 프로젝트 루트 디렉토리의 .env 파일 로드 (LLM_API_KEY 등 설정 포함)
 from dotenv import load_dotenv
 _env_file = os.path.join(_project_root, '.env')
 if os.path.exists(_env_file):
     load_dotenv(_env_file)
-    print(f"已加载环境配置: {_env_file}")
+    print(f"환경 설정 로드 완료: {_env_file}")
 else:
-    # 尝试加载 backend/.env
+    # backend/.env 로드 시도
     _backend_env = os.path.join(_backend_dir, '.env')
     if os.path.exists(_backend_env):
         load_dotenv(_backend_env)
-        print(f"已加载环境配置: {_backend_env}")
+        print(f"환경 설정 로드 완료: {_backend_env}")
 
 
 class MaxTokensWarningFilter(logging.Filter):
-    """过滤掉 camel-ai 关于 max_tokens 的警告（我们故意不设置 max_tokens，让模型自行决定）"""
-    
+    """camel-ai의 max_tokens 관련 경고 필터 (max_tokens를 의도적으로 설정하지 않아 모델이 자체 결정하도록 함)"""
+
     def filter(self, record):
-        # 过滤掉包含 max_tokens 警告的日志
+        # max_tokens 경고가 포함된 로그 필터링
         if "max_tokens" in record.getMessage() and "Invalid or missing" in record.getMessage():
             return False
         return True
 
 
-# 在模块加载时立即添加过滤器，确保在 camel 代码执行前生效
+# 모듈 로드 시 즉시 필터 추가 - camel 코드 실행 전에 적용되도록 보장
 logging.getLogger().addFilter(MaxTokensWarningFilter())
 
 
 def disable_oasis_logging():
     """
-    禁用 OASIS 库的详细日志输出
-    OASIS 的日志太冗余（记录每个 agent 的观察和动作），我们使用自己的 action_logger
+    OASIS 라이브러리의 상세 로그 출력 비활성화
+    OASIS 로그는 너무 장황하므로 (각 agent의 관찰과 동작을 기록) 자체 action_logger를 사용합니다
     """
-    # 禁用 OASIS 的所有日志器
+    # OASIS의 모든 로거 비활성화
     oasis_loggers = [
         "social.agent",
         "social.twitter", 
@@ -133,22 +133,22 @@ def disable_oasis_logging():
     
     for logger_name in oasis_loggers:
         logger = logging.getLogger(logger_name)
-        logger.setLevel(logging.CRITICAL)  # 只记录严重错误
+        logger.setLevel(logging.CRITICAL)  # 심각한 오류만 기록
         logger.handlers.clear()
         logger.propagate = False
 
 
 def init_logging_for_simulation(simulation_dir: str):
     """
-    初始化模拟的日志配置
-    
+    시뮬레이션 로그 설정 초기화
+
     Args:
-        simulation_dir: 模拟目录路径
+        simulation_dir: 시뮬레이션 디렉토리 경로
     """
-    # 禁用 OASIS 的详细日志
+    # OASIS 상세 로그 비활성화
     disable_oasis_logging()
-    
-    # 清理旧的 log 目录（如果存在）
+
+    # 이전 log 디렉토리 정리 (존재하는 경우)
     old_log_dir = os.path.join(simulation_dir, "log")
     if os.path.exists(old_log_dir):
         import shutil
@@ -169,12 +169,12 @@ try:
         generate_reddit_agent_graph
     )
 except ImportError as e:
-    print(f"错误: 缺少依赖 {e}")
-    print("请先安装: pip install oasis-ai camel-ai")
+    print(f"오류: 누락된 의존성 {e}")
+    print("먼저 설치하세요: pip install oasis-ai camel-ai")
     sys.exit(1)
 
 
-# Twitter可用动作（不包含INTERVIEW，INTERVIEW只能通过ManualAction手动触发）
+# Twitter 사용 가능한 동작 (INTERVIEW 제외 - INTERVIEW는 ManualAction으로만 수동 트리거 가능)
 TWITTER_ACTIONS = [
     ActionType.CREATE_POST,
     ActionType.LIKE_POST,
@@ -184,7 +184,7 @@ TWITTER_ACTIONS = [
     ActionType.QUOTE_POST,
 ]
 
-# Reddit可用动作（不包含INTERVIEW，INTERVIEW只能通过ManualAction手动触发）
+# Reddit 사용 가능한 동작 (INTERVIEW 제외 - INTERVIEW는 ManualAction으로만 수동 트리거 가능)
 REDDIT_ACTIONS = [
     ActionType.LIKE_POST,
     ActionType.DISLIKE_POST,
@@ -202,13 +202,13 @@ REDDIT_ACTIONS = [
 ]
 
 
-# IPC相关常量
+# IPC 관련 상수
 IPC_COMMANDS_DIR = "ipc_commands"
 IPC_RESPONSES_DIR = "ipc_responses"
 ENV_STATUS_FILE = "env_status.json"
 
 class CommandType:
-    """命令类型常量"""
+    """명령 유형 상수"""
     INTERVIEW = "interview"
     BATCH_INTERVIEW = "batch_interview"
     CLOSE_ENV = "close_env"
@@ -216,9 +216,9 @@ class CommandType:
 
 class ParallelIPCHandler:
     """
-    双平台IPC命令处理器
-    
-    管理两个平台的环境，处理Interview命令
+    듀얼 플랫폼 IPC 명령 처리기
+
+    두 플랫폼의 환경을 관리하고 Interview 명령을 처리합니다
     """
     
     def __init__(
@@ -239,12 +239,12 @@ class ParallelIPCHandler:
         self.responses_dir = os.path.join(simulation_dir, IPC_RESPONSES_DIR)
         self.status_file = os.path.join(simulation_dir, ENV_STATUS_FILE)
         
-        # 确保目录存在
+        # 디렉토리 존재 확인
         os.makedirs(self.commands_dir, exist_ok=True)
         os.makedirs(self.responses_dir, exist_ok=True)
-    
+
     def update_status(self, status: str):
-        """更新环境状态"""
+        """환경 상태 업데이트"""
         with open(self.status_file, 'w', encoding='utf-8') as f:
             json.dump({
                 "status": status,
@@ -254,11 +254,11 @@ class ParallelIPCHandler:
             }, f, ensure_ascii=False, indent=2)
     
     def poll_command(self) -> Optional[Dict[str, Any]]:
-        """轮询获取待处理命令"""
+        """대기 중인 명령을 폴링하여 가져옵니다"""
         if not os.path.exists(self.commands_dir):
             return None
-        
-        # 获取命令文件（按时间排序）
+
+        # 명령 파일 가져오기 (시간 순 정렬)
         command_files = []
         for filename in os.listdir(self.commands_dir):
             if filename.endswith('.json'):
@@ -277,7 +277,7 @@ class ParallelIPCHandler:
         return None
     
     def send_response(self, command_id: str, status: str, result: Dict = None, error: str = None):
-        """发送响应"""
+        """응답 전송"""
         response = {
             "command_id": command_id,
             "status": status,
@@ -290,22 +290,22 @@ class ParallelIPCHandler:
         with open(response_file, 'w', encoding='utf-8') as f:
             json.dump(response, f, ensure_ascii=False, indent=2)
         
-        # 删除命令文件
+        # 명령 파일 삭제
         command_file = os.path.join(self.commands_dir, f"{command_id}.json")
         try:
             os.remove(command_file)
         except OSError:
             pass
-    
+
     def _get_env_and_graph(self, platform: str):
         """
-        获取指定平台的环境和agent_graph
-        
+        지정된 플랫폼의 환경과 agent_graph를 가져옵니다
+
         Args:
-            platform: 平台名称 ("twitter" 或 "reddit")
-            
+            platform: 플랫폼 이름 ("twitter" 또는 "reddit")
+
         Returns:
-            (env, agent_graph, platform_name) 或 (None, None, None)
+            (env, agent_graph, platform_name) 또는 (None, None, None)
         """
         if platform == "twitter" and self.twitter_env:
             return self.twitter_env, self.twitter_agent_graph, "twitter"
@@ -316,15 +316,15 @@ class ParallelIPCHandler:
     
     async def _interview_single_platform(self, agent_id: int, prompt: str, platform: str) -> Dict[str, Any]:
         """
-        在单个平台上执行Interview
-        
+        단일 플랫폼에서 Interview 실행
+
         Returns:
-            包含结果的字典，或包含error的字典
+            결과를 포함한 딕셔너리, 또는 error를 포함한 딕셔너리
         """
         env, agent_graph, actual_platform = self._get_env_and_graph(platform)
-        
+
         if not env or not agent_graph:
-            return {"platform": platform, "error": f"{platform}平台不可用"}
+            return {"platform": platform, "error": f"{platform} 플랫폼을 사용할 수 없습니다"}
         
         try:
             agent = agent_graph.get_agent(agent_id)
@@ -344,36 +344,36 @@ class ParallelIPCHandler:
     
     async def handle_interview(self, command_id: str, agent_id: int, prompt: str, platform: str = None) -> bool:
         """
-        处理单个Agent采访命令
-        
+        단일 Agent 인터뷰 명령 처리
+
         Args:
-            command_id: 命令ID
+            command_id: 명령 ID
             agent_id: Agent ID
-            prompt: 采访问题
-            platform: 指定平台（可选）
-                - "twitter": 只采访Twitter平台
-                - "reddit": 只采访Reddit平台
-                - None/不指定: 同时采访两个平台，返回整合结果
-            
+            prompt: 인터뷰 질문
+            platform: 지정 플랫폼 (선택 사항)
+                - "twitter": Twitter 플랫폼만 인터뷰
+                - "reddit": Reddit 플랫폼만 인터뷰
+                - None/미지정: 두 플랫폼 동시 인터뷰, 통합 결과 반환
+
         Returns:
-            True 表示成功，False 表示失败
+            True: 성공, False: 실패
         """
-        # 如果指定了平台，只采访该平台
+        # 플랫폼이 지정된 경우 해당 플랫폼만 인터뷰
         if platform in ("twitter", "reddit"):
             result = await self._interview_single_platform(agent_id, prompt, platform)
             
             if "error" in result:
                 self.send_response(command_id, "failed", error=result["error"])
-                print(f"  Interview失败: agent_id={agent_id}, platform={platform}, error={result['error']}")
+                print(f"  Interview 실패: agent_id={agent_id}, platform={platform}, error={result['error']}")
                 return False
             else:
                 self.send_response(command_id, "completed", result=result)
-                print(f"  Interview完成: agent_id={agent_id}, platform={platform}")
+                print(f"  Interview 완료: agent_id={agent_id}, platform={platform}")
                 return True
-        
-        # 未指定平台：同时采访两个平台
+
+        # 플랫폼 미지정: 두 플랫폼 동시 인터뷰
         if not self.twitter_env and not self.reddit_env:
-            self.send_response(command_id, "failed", error="没有可用的模拟环境")
+            self.send_response(command_id, "failed", error="사용 가능한 시뮬레이션 환경이 없습니다")
             return False
         
         results = {
@@ -383,7 +383,7 @@ class ParallelIPCHandler:
         }
         success_count = 0
         
-        # 并行采访两个平台
+        # 두 플랫폼 병렬 인터뷰
         tasks = []
         platforms_to_interview = []
         
@@ -395,7 +395,7 @@ class ParallelIPCHandler:
             tasks.append(self._interview_single_platform(agent_id, prompt, "reddit"))
             platforms_to_interview.append("reddit")
         
-        # 并行执行
+        # 병렬 실행
         platform_results = await asyncio.gather(*tasks)
         
         for platform_name, platform_result in zip(platforms_to_interview, platform_results):
@@ -405,27 +405,27 @@ class ParallelIPCHandler:
         
         if success_count > 0:
             self.send_response(command_id, "completed", result=results)
-            print(f"  Interview完成: agent_id={agent_id}, 成功平台数={success_count}/{len(platforms_to_interview)}")
+            print(f"  Interview 완료: agent_id={agent_id}, 성공 플랫폼 수={success_count}/{len(platforms_to_interview)}")
             return True
         else:
-            errors = [f"{p}: {r.get('error', '未知错误')}" for p, r in results["platforms"].items()]
+            errors = [f"{p}: {r.get('error', '알 수 없는 오류')}" for p, r in results["platforms"].items()]
             self.send_response(command_id, "failed", error="; ".join(errors))
-            print(f"  Interview失败: agent_id={agent_id}, 所有平台都失败")
+            print(f"  Interview 실패: agent_id={agent_id}, 모든 플랫폼 실패")
             return False
     
     async def handle_batch_interview(self, command_id: str, interviews: List[Dict], platform: str = None) -> bool:
         """
-        处理批量采访命令
-        
+        일괄 인터뷰 명령 처리
+
         Args:
-            command_id: 命令ID
+            command_id: 명령 ID
             interviews: [{"agent_id": int, "prompt": str, "platform": str(optional)}, ...]
-            platform: 默认平台（可被每个interview项覆盖）
-                - "twitter": 只采访Twitter平台
-                - "reddit": 只采访Reddit平台
-                - None/不指定: 每个Agent同时采访两个平台
+            platform: 기본 플랫폼 (각 interview 항목으로 재정의 가능)
+                - "twitter": Twitter 플랫폼만 인터뷰
+                - "reddit": Reddit 플랫폼만 인터뷰
+                - None/미지정: 각 Agent를 두 플랫폼에서 동시 인터뷰
         """
-        # 按平台分组
+        # 플랫폼별 그룹화
         twitter_interviews = []
         reddit_interviews = []
         both_platforms_interviews = []  # 需要同时采访两个平台的
@@ -437,10 +437,10 @@ class ParallelIPCHandler:
             elif item_platform == "reddit":
                 reddit_interviews.append(interview)
             else:
-                # 未指定平台：两个平台都采访
+                # 플랫폼 미지정: 두 플랫폼 모두 인터뷰
                 both_platforms_interviews.append(interview)
-        
-        # 把 both_platforms_interviews 拆分到两个平台
+
+        # both_platforms_interviews를 두 플랫폼으로 분리
         if both_platforms_interviews:
             if self.twitter_env:
                 twitter_interviews.extend(both_platforms_interviews)
@@ -449,7 +449,7 @@ class ParallelIPCHandler:
         
         results = {}
         
-        # 处理Twitter平台的采访
+        # Twitter 플랫폼 인터뷰 처리
         if twitter_interviews and self.twitter_env:
             try:
                 twitter_actions = {}
@@ -463,7 +463,7 @@ class ParallelIPCHandler:
                             action_args={"prompt": prompt}
                         )
                     except Exception as e:
-                        print(f"  警告: 无法获取Twitter Agent {agent_id}: {e}")
+                        print(f"  경고: Twitter Agent {agent_id}를 가져올 수 없습니다: {e}")
                 
                 if twitter_actions:
                     await self.twitter_env.step(twitter_actions)
@@ -474,9 +474,9 @@ class ParallelIPCHandler:
                         result["platform"] = "twitter"
                         results[f"twitter_{agent_id}"] = result
             except Exception as e:
-                print(f"  Twitter批量Interview失败: {e}")
-        
-        # 处理Reddit平台的采访
+                print(f"  Twitter 일괄 Interview 실패: {e}")
+
+        # Reddit 플랫폼 인터뷰 처리
         if reddit_interviews and self.reddit_env:
             try:
                 reddit_actions = {}
@@ -490,7 +490,7 @@ class ParallelIPCHandler:
                             action_args={"prompt": prompt}
                         )
                     except Exception as e:
-                        print(f"  警告: 无法获取Reddit Agent {agent_id}: {e}")
+                        print(f"  경고: Reddit Agent {agent_id}를 가져올 수 없습니다: {e}")
                 
                 if reddit_actions:
                     await self.reddit_env.step(reddit_actions)
@@ -501,21 +501,21 @@ class ParallelIPCHandler:
                         result["platform"] = "reddit"
                         results[f"reddit_{agent_id}"] = result
             except Exception as e:
-                print(f"  Reddit批量Interview失败: {e}")
-        
+                print(f"  Reddit 일괄 Interview 실패: {e}")
+
         if results:
             self.send_response(command_id, "completed", result={
                 "interviews_count": len(results),
                 "results": results
             })
-            print(f"  批量Interview完成: {len(results)} 个Agent")
+            print(f"  일괄 Interview 완료: {len(results)}개 Agent")
             return True
         else:
-            self.send_response(command_id, "failed", error="没有成功的采访")
+            self.send_response(command_id, "failed", error="성공한 인터뷰가 없습니다")
             return False
-    
+
     def _get_interview_result(self, agent_id: int, platform: str) -> Dict[str, Any]:
-        """从数据库获取最新的Interview结果"""
+        """데이터베이스에서 최신 Interview 결과를 가져옵니다"""
         db_path = os.path.join(self.simulation_dir, f"{platform}_simulation.db")
         
         result = {
@@ -531,7 +531,7 @@ class ParallelIPCHandler:
             conn = sqlite3.connect(db_path)
             cursor = conn.cursor()
             
-            # 查询最新的Interview记录
+            # 최신 Interview 기록 조회
             cursor.execute("""
                 SELECT user_id, info, created_at
                 FROM trace
@@ -553,16 +553,16 @@ class ParallelIPCHandler:
             conn.close()
             
         except Exception as e:
-            print(f"  读取Interview结果失败: {e}")
-        
+            print(f"  Interview 결과 읽기 실패: {e}")
+
         return result
-    
+
     async def process_commands(self) -> bool:
         """
-        处理所有待处理命令
-        
+        대기 중인 모든 명령 처리
+
         Returns:
-            True 表示继续运行，False 表示应该退出
+            True: 계속 실행, False: 종료해야 함
         """
         command = self.poll_command()
         if not command:
@@ -572,7 +572,7 @@ class ParallelIPCHandler:
         command_type = command.get("command_type")
         args = command.get("args", {})
         
-        print(f"\n收到IPC命令: {command_type}, id={command_id}")
+        print(f"\nIPC 명령 수신: {command_type}, id={command_id}")
         
         if command_type == CommandType.INTERVIEW:
             await self.handle_interview(
@@ -592,25 +592,25 @@ class ParallelIPCHandler:
             return True
             
         elif command_type == CommandType.CLOSE_ENV:
-            print("收到关闭环境命令")
-            self.send_response(command_id, "completed", result={"message": "环境即将关闭"})
+            print("환경 종료 명령 수신")
+            self.send_response(command_id, "completed", result={"message": "환경이 곧 종료됩니다"})
             return False
-        
+
         else:
-            self.send_response(command_id, "failed", error=f"未知命令类型: {command_type}")
+            self.send_response(command_id, "failed", error=f"알 수 없는 명령 유형: {command_type}")
             return True
 
 
 def load_config(config_path: str) -> Dict[str, Any]:
-    """加载配置文件"""
+    """설정 파일 로드"""
     with open(config_path, 'r', encoding='utf-8') as f:
         return json.load(f)
 
 
-# 需要过滤掉的非核心动作类型（这些动作对分析价值较低）
+# 필터링할 비핵심 동작 유형 (분석 가치가 낮은 동작들)
 FILTERED_ACTIONS = {'refresh', 'sign_up'}
 
-# 动作类型映射表（数据库中的名称 -> 标准名称）
+# 동작 유형 매핑 테이블 (데이터베이스 이름 -> 표준 이름)
 ACTION_TYPE_MAP = {
     'create_post': 'CREATE_POST',
     'like_post': 'LIKE_POST',
@@ -632,15 +632,15 @@ ACTION_TYPE_MAP = {
 
 def get_agent_names_from_config(config: Dict[str, Any]) -> Dict[int, str]:
     """
-    从 simulation_config 中获取 agent_id -> entity_name 的映射
-    
-    这样可以在 actions.jsonl 中显示真实的实体名称，而不是 "Agent_0" 这样的代号
-    
+    simulation_config에서 agent_id -> entity_name 매핑을 가져옵니다
+
+    actions.jsonl에서 "Agent_0" 같은 코드명 대신 실제 엔티티 이름을 표시할 수 있습니다
+
     Args:
-        config: simulation_config.json 的内容
-        
+        config: simulation_config.json 내용
+
     Returns:
-        agent_id -> entity_name 的映射字典
+        agent_id -> entity_name 매핑 딕셔너리
     """
     agent_names = {}
     agent_configs = config.get("agent_configs", [])
@@ -660,17 +660,17 @@ def fetch_new_actions_from_db(
     agent_names: Dict[int, str]
 ) -> Tuple[List[Dict[str, Any]], int]:
     """
-    从数据库中获取新的动作记录，并补充完整的上下文信息
-    
+    데이터베이스에서 새로운 동작 기록을 가져오고 전체 컨텍스트 정보를 보충합니다
+
     Args:
-        db_path: 数据库文件路径
-        last_rowid: 上次读取的最大 rowid 值（使用 rowid 而不是 created_at，因为不同平台的 created_at 格式不同）
-        agent_names: agent_id -> agent_name 映射
-        
+        db_path: 데이터베이스 파일 경로
+        last_rowid: 이전 읽기의 최대 rowid 값 (플랫폼마다 created_at 형식이 달라 rowid 사용)
+        agent_names: agent_id -> agent_name 매핑
+
     Returns:
         (actions_list, new_last_rowid)
-        - actions_list: 动作列表，每个元素包含 agent_id, agent_name, action_type, action_args（含上下文信息）
-        - new_last_rowid: 新的最大 rowid 值
+        - actions_list: 동작 목록, 각 요소는 agent_id, agent_name, action_type, action_args(컨텍스트 포함)를 포함
+        - new_last_rowid: 새로운 최대 rowid 값
     """
     actions = []
     new_last_rowid = last_rowid
@@ -682,8 +682,8 @@ def fetch_new_actions_from_db(
         conn = sqlite3.connect(db_path)
         cursor = conn.cursor()
         
-        # 使用 rowid 来追踪已处理的记录（rowid 是 SQLite 的内置自增字段）
-        # 这样可以避免 created_at 格式差异问题（Twitter 用整数，Reddit 用日期时间字符串）
+        # rowid를 사용하여 처리된 기록 추적 (rowid는 SQLite 내장 자동증가 필드)
+        # created_at 형식 차이 문제 방지 (Twitter는 정수, Reddit는 날짜시간 문자열)
         cursor.execute("""
             SELECT rowid, user_id, action, info
             FROM trace
@@ -692,20 +692,20 @@ def fetch_new_actions_from_db(
         """, (last_rowid,))
         
         for rowid, user_id, action, info_json in cursor.fetchall():
-            # 更新最大 rowid
+            # 최대 rowid 업데이트
             new_last_rowid = rowid
-            
-            # 过滤非核心动作
+
+            # 비핵심 동작 필터링
             if action in FILTERED_ACTIONS:
                 continue
             
-            # 解析动作参数
+            # 동작 파라미터 파싱
             try:
                 action_args = json.loads(info_json) if info_json else {}
             except json.JSONDecodeError:
                 action_args = {}
             
-            # 精简 action_args，只保留关键字段（保留完整内容，不截断）
+            # action_args 간소화, 핵심 필드만 유지 (전체 내용 보존, 잘라내지 않음)
             simplified_args = {}
             if 'content' in action_args:
                 simplified_args['content'] = action_args['content']
@@ -726,10 +726,10 @@ def fetch_new_actions_from_db(
             if 'dislike_id' in action_args:
                 simplified_args['dislike_id'] = action_args['dislike_id']
             
-            # 转换动作类型名称
+            # 동작 유형 이름 변환
             action_type = ACTION_TYPE_MAP.get(action, action.upper())
             
-            # 补充上下文信息（帖子内容、用户名等）
+            # 컨텍스트 정보 보충 (게시물 내용, 사용자명 등)
             _enrich_action_context(cursor, action_type, simplified_args, agent_names)
             
             actions.append({
@@ -741,7 +741,7 @@ def fetch_new_actions_from_db(
         
         conn.close()
     except Exception as e:
-        print(f"读取数据库动作失败: {e}")
+        print(f"데이터베이스 동작 읽기 실패: {e}")
     
     return actions, new_last_rowid
 
@@ -753,16 +753,16 @@ def _enrich_action_context(
     agent_names: Dict[int, str]
 ) -> None:
     """
-    为动作补充上下文信息（帖子内容、用户名等）
-    
+    동작에 컨텍스트 정보를 보충합니다 (게시물 내용, 사용자명 등)
+
     Args:
-        cursor: 数据库游标
-        action_type: 动作类型
-        action_args: 动作参数（会被修改）
-        agent_names: agent_id -> agent_name 映射
+        cursor: 데이터베이스 커서
+        action_type: 동작 유형
+        action_args: 동작 파라미터 (수정됨)
+        agent_names: agent_id -> agent_name 매핑
     """
     try:
-        # 点赞/踩帖子：补充帖子内容和作者
+        # 게시물 좋아요/싫어요: 게시물 내용과 작성자 보충
         if action_type in ('LIKE_POST', 'DISLIKE_POST'):
             post_id = action_args.get('post_id')
             if post_id:
@@ -771,11 +771,11 @@ def _enrich_action_context(
                     action_args['post_content'] = post_info.get('content', '')
                     action_args['post_author_name'] = post_info.get('author_name', '')
         
-        # 转发帖子：补充原帖内容和作者
+        # 리트윗: 원본 게시물 내용과 작성자 보충
         elif action_type == 'REPOST':
             new_post_id = action_args.get('new_post_id')
             if new_post_id:
-                # 转发帖子的 original_post_id 指向原帖
+                # 리트윗 게시물의 original_post_id가 원본 게시물을 가리킴
                 cursor.execute("""
                     SELECT original_post_id FROM post WHERE post_id = ?
                 """, (new_post_id,))
@@ -787,7 +787,7 @@ def _enrich_action_context(
                         action_args['original_content'] = original_info.get('content', '')
                         action_args['original_author_name'] = original_info.get('author_name', '')
         
-        # 引用帖子：补充原帖内容、作者和引用评论
+        # 인용 게시물: 원본 게시물 내용, 작성자 및 인용 댓글 보충
         elif action_type == 'QUOTE_POST':
             quoted_id = action_args.get('quoted_id')
             new_post_id = action_args.get('new_post_id')
@@ -798,7 +798,7 @@ def _enrich_action_context(
                     action_args['original_content'] = original_info.get('content', '')
                     action_args['original_author_name'] = original_info.get('author_name', '')
             
-            # 获取引用帖子的评论内容（quote_content）
+            # 인용 게시물의 댓글 내용 가져오기 (quote_content)
             if new_post_id:
                 cursor.execute("""
                     SELECT quote_content FROM post WHERE post_id = ?
@@ -807,11 +807,11 @@ def _enrich_action_context(
                 if row and row[0]:
                     action_args['quote_content'] = row[0]
         
-        # 关注用户：补充被关注用户的名称
+        # 팔로우: 팔로우 대상 사용자 이름 보충
         elif action_type == 'FOLLOW':
             follow_id = action_args.get('follow_id')
             if follow_id:
-                # 从 follow 表获取 followee_id
+                # follow 테이블에서 followee_id 가져오기
                 cursor.execute("""
                     SELECT followee_id FROM follow WHERE follow_id = ?
                 """, (follow_id,))
@@ -822,16 +822,16 @@ def _enrich_action_context(
                     if target_name:
                         action_args['target_user_name'] = target_name
         
-        # 屏蔽用户：补充被屏蔽用户的名称
+        # 뮤트: 뮤트 대상 사용자 이름 보충
         elif action_type == 'MUTE':
-            # 从 action_args 中获取 user_id 或 target_id
+            # action_args에서 user_id 또는 target_id 가져오기
             target_id = action_args.get('user_id') or action_args.get('target_id')
             if target_id:
                 target_name = _get_user_name(cursor, target_id, agent_names)
                 if target_name:
                     action_args['target_user_name'] = target_name
         
-        # 点赞/踩评论：补充评论内容和作者
+        # 댓글 좋아요/싫어요: 댓글 내용과 작성자 보충
         elif action_type in ('LIKE_COMMENT', 'DISLIKE_COMMENT'):
             comment_id = action_args.get('comment_id')
             if comment_id:
@@ -840,7 +840,7 @@ def _enrich_action_context(
                     action_args['comment_content'] = comment_info.get('content', '')
                     action_args['comment_author_name'] = comment_info.get('author_name', '')
         
-        # 发表评论：补充所评论的帖子信息
+        # 댓글 작성: 댓글 대상 게시물 정보 보충
         elif action_type == 'CREATE_COMMENT':
             post_id = action_args.get('post_id')
             if post_id:
@@ -850,8 +850,8 @@ def _enrich_action_context(
                     action_args['post_author_name'] = post_info.get('author_name', '')
     
     except Exception as e:
-        # 补充上下文失败不影响主流程
-        print(f"补充动作上下文失败: {e}")
+        # 컨텍스트 보충 실패는 메인 흐름에 영향을 주지 않음
+        print(f"동작 컨텍스트 보충 실패: {e}")
 
 
 def _get_post_info(
@@ -860,15 +860,15 @@ def _get_post_info(
     agent_names: Dict[int, str]
 ) -> Optional[Dict[str, str]]:
     """
-    获取帖子信息
-    
+    게시물 정보 가져오기
+
     Args:
-        cursor: 数据库游标
-        post_id: 帖子ID
-        agent_names: agent_id -> agent_name 映射
-        
+        cursor: 데이터베이스 커서
+        post_id: 게시물 ID
+        agent_names: agent_id -> agent_name 매핑
+
     Returns:
-        包含 content 和 author_name 的字典，或 None
+        content와 author_name을 포함한 딕셔너리, 또는 None
     """
     try:
         cursor.execute("""
@@ -906,15 +906,15 @@ def _get_user_name(
     agent_names: Dict[int, str]
 ) -> Optional[str]:
     """
-    获取用户名称
-    
+    사용자 이름 가져오기
+
     Args:
-        cursor: 数据库游标
-        user_id: 用户ID
-        agent_names: agent_id -> agent_name 映射
-        
+        cursor: 데이터베이스 커서
+        user_id: 사용자 ID
+        agent_names: agent_id -> agent_name 매핑
+
     Returns:
-        用户名称，或 None
+        사용자 이름, 또는 None
     """
     try:
         cursor.execute("""
@@ -925,8 +925,8 @@ def _get_user_name(
             agent_id = row[0]
             name = row[1]
             user_name = row[2]
-            
-            # 优先使用 agent_names 中的名称
+
+            # agent_names의 이름을 우선 사용
             if agent_id is not None and agent_id in agent_names:
                 return agent_names[agent_id]
             return name or user_name or ''
@@ -941,15 +941,15 @@ def _get_comment_info(
     agent_names: Dict[int, str]
 ) -> Optional[Dict[str, str]]:
     """
-    获取评论信息
-    
+    댓글 정보 가져오기
+
     Args:
-        cursor: 数据库游标
-        comment_id: 评论ID
-        agent_names: agent_id -> agent_name 映射
-        
+        cursor: 데이터베이스 커서
+        comment_id: 댓글 ID
+        agent_names: agent_id -> agent_name 매핑
+
     Returns:
-        包含 content 和 author_name 的字典，或 None
+        content와 author_name을 포함한 딕셔너리, 또는 None
     """
     try:
         cursor.execute("""
@@ -964,17 +964,17 @@ def _get_comment_info(
             user_id = row[1]
             agent_id = row[2]
             
-            # 优先使用 agent_names 中的名称
+            # agent_names의 이름을 우선 사용
             author_name = ''
             if agent_id is not None and agent_id in agent_names:
                 author_name = agent_names[agent_id]
             elif user_id:
-                # 从 user 表获取名称
+                # user 테이블에서 이름 가져오기
                 cursor.execute("SELECT name, user_name FROM user WHERE user_id = ?", (user_id,))
                 user_row = cursor.fetchone()
                 if user_row:
                     author_name = user_row[0] or user_row[1] or ''
-            
+
             return {'content': content, 'author_name': author_name}
     except Exception:
         pass
@@ -983,19 +983,19 @@ def _get_comment_info(
 
 def create_model(config: Dict[str, Any], use_boost: bool = False):
     """
-    创建LLM模型
-    
-    支持双 LLM 配置，用于并行模拟时提速：
-    - 通用配置：LLM_API_KEY, LLM_BASE_URL, LLM_MODEL_NAME
-    - 加速配置（可选）：LLM_BOOST_API_KEY, LLM_BOOST_BASE_URL, LLM_BOOST_MODEL_NAME
-    
-    如果配置了加速 LLM，并行模拟时可以让不同平台使用不同的 API 服务商，提高并发能力。
-    
+    LLM 모델 생성
+
+    병렬 시뮬레이션 가속을 위한 듀얼 LLM 설정 지원:
+    - 범용 설정: LLM_API_KEY, LLM_BASE_URL, LLM_MODEL_NAME
+    - 가속 설정 (선택): LLM_BOOST_API_KEY, LLM_BOOST_BASE_URL, LLM_BOOST_MODEL_NAME
+
+    가속 LLM이 설정된 경우 병렬 시뮬레이션에서 플랫폼별로 다른 API 서비스를 사용하여 동시성 향상 가능.
+
     Args:
-        config: 模拟配置字典
-        use_boost: 是否使用加速 LLM 配置（如果可用）
+        config: 시뮬레이션 설정 딕셔너리
+        use_boost: 가속 LLM 설정 사용 여부 (사용 가능한 경우)
     """
-    # 检查是否有加速配置
+    # 가속 설정 존재 여부 확인
     boost_api_key = os.environ.get("LLM_BOOST_API_KEY", "")
     boost_base_url = os.environ.get("LLM_BOOST_BASE_URL", "")
     boost_model = os.environ.get("LLM_BOOST_MODEL_NAME", "")
@@ -1007,13 +1007,13 @@ def create_model(config: Dict[str, Any], use_boost: bool = False):
         llm_api_key = boost_api_key
         llm_base_url = boost_base_url
         llm_model = boost_model or os.environ.get("LLM_MODEL_NAME", "")
-        config_label = "[加速LLM]"
+        config_label = "[가속 LLM]"
     else:
         # 使用通用配置
         llm_api_key = os.environ.get("LLM_API_KEY", "")
         llm_base_url = os.environ.get("LLM_BASE_URL", "")
         llm_model = os.environ.get("LLM_MODEL_NAME", "")
-        config_label = "[通用LLM]"
+        config_label = "[공통 LLM]"
     
     # 如果 .env 中没有模型名，则使用 config 作为备用
     if not llm_model:
@@ -1024,12 +1024,12 @@ def create_model(config: Dict[str, Any], use_boost: bool = False):
         os.environ["OPENAI_API_KEY"] = llm_api_key
     
     if not os.environ.get("OPENAI_API_KEY"):
-        raise ValueError("缺少 API Key 配置，请在项目根目录 .env 文件中设置 LLM_API_KEY")
+        raise ValueError("API 키가 없습니다. 프로젝트 루트의 .env 파일에 LLM_API_KEY를 설정해 주세요")
     
     if llm_base_url:
         os.environ["OPENAI_API_BASE_URL"] = llm_base_url
     
-    print(f"{config_label} model={llm_model}, base_url={llm_base_url[:40] if llm_base_url else '默认'}...")
+    print(f"{config_label} model={llm_model}, base_url={llm_base_url[:40] if llm_base_url else '기본값'}...")
     
     return ModelFactory.create(
         model_platform=ModelPlatformType.OPENAI,
@@ -1124,7 +1124,7 @@ async def run_twitter_simulation(
             main_logger.info(f"[Twitter] {msg}")
         print(f"[Twitter] {msg}")
     
-    log_info("初始化...")
+    log_info("초기화 중...")
     
     # Twitter 使用通用 LLM 配置
     model = create_model(config, use_boost=False)
@@ -1132,7 +1132,7 @@ async def run_twitter_simulation(
     # OASIS Twitter使用CSV格式
     profile_path = os.path.join(simulation_dir, "twitter_profiles.csv")
     if not os.path.exists(profile_path):
-        log_info(f"错误: Profile文件不存在: {profile_path}")
+        log_info(f"오류: 프로필 파일이 없습니다: {profile_path}")
         return result
     
     result.agent_graph = await generate_twitter_agent_graph(
@@ -1160,7 +1160,7 @@ async def run_twitter_simulation(
     )
     
     await result.env.reset()
-    log_info("环境已启动")
+    log_info("환경이 시작되었습니다")
     
     if action_logger:
         action_logger.log_simulation_start(config)
@@ -1204,7 +1204,7 @@ async def run_twitter_simulation(
         
         if initial_actions:
             await result.env.step(initial_actions)
-            log_info(f"已发布 {len(initial_actions)} 条初始帖子")
+            log_info(f"초기 게시물 {len(initial_actions)}건을 게시했습니다")
     
     # 记录 round 0 结束
     if action_logger:
@@ -1221,7 +1221,7 @@ async def run_twitter_simulation(
         original_rounds = total_rounds
         total_rounds = min(total_rounds, max_rounds)
         if total_rounds < original_rounds:
-            log_info(f"轮数已截断: {original_rounds} -> {total_rounds} (max_rounds={max_rounds})")
+            log_info(f"라운드 수를 제한했습니다: {original_rounds} -> {total_rounds} (max_rounds={max_rounds})")
     
     start_time = datetime.now()
     
@@ -1229,7 +1229,7 @@ async def run_twitter_simulation(
         # 检查是否收到退出信号
         if _shutdown_event and _shutdown_event.is_set():
             if main_logger:
-                main_logger.info(f"收到退出信号，在第 {round_num + 1} 轮停止模拟")
+                main_logger.info(f"종료 신호를 받아 {round_num + 1}라운드에서 시뮬레이션을 중지합니다")
             break
         
         simulated_minutes = round_num * minutes_per_round
@@ -1276,7 +1276,7 @@ async def run_twitter_simulation(
         
         if (round_num + 1) % 20 == 0:
             progress = (round_num + 1) / total_rounds * 100
-            log_info(f"Day {simulated_day}, {simulated_hour:02d}:00 - Round {round_num + 1}/{total_rounds} ({progress:.1f}%)")
+            log_info(f"{simulated_day}일차 {simulated_hour:02d}:00 - {round_num + 1}/{total_rounds}라운드 ({progress:.1f}%)")
     
     # 注意：不关闭环境，保留给Interview使用
     
@@ -1285,7 +1285,7 @@ async def run_twitter_simulation(
     
     result.total_actions = total_actions
     elapsed = (datetime.now() - start_time).total_seconds()
-    log_info(f"模拟循环完成! 耗时: {elapsed:.1f}秒, 总动作: {total_actions}")
+    log_info(f"시뮬레이션 루프가 완료되었습니다. 소요 시간: {elapsed:.1f}초, 총 동작 수: {total_actions}")
     
     return result
 
@@ -1316,14 +1316,14 @@ async def run_reddit_simulation(
             main_logger.info(f"[Reddit] {msg}")
         print(f"[Reddit] {msg}")
     
-    log_info("初始化...")
+    log_info("초기화 중...")
     
     # Reddit 使用加速 LLM 配置（如果有的话，否则回退到通用配置）
     model = create_model(config, use_boost=True)
     
     profile_path = os.path.join(simulation_dir, "reddit_profiles.json")
     if not os.path.exists(profile_path):
-        log_info(f"错误: Profile文件不存在: {profile_path}")
+        log_info(f"오류: 프로필 파일이 없습니다: {profile_path}")
         return result
     
     result.agent_graph = await generate_reddit_agent_graph(
@@ -1351,7 +1351,7 @@ async def run_reddit_simulation(
     )
     
     await result.env.reset()
-    log_info("环境已启动")
+    log_info("환경이 시작되었습니다")
     
     if action_logger:
         action_logger.log_simulation_start(config)
@@ -1403,7 +1403,7 @@ async def run_reddit_simulation(
         
         if initial_actions:
             await result.env.step(initial_actions)
-            log_info(f"已发布 {len(initial_actions)} 条初始帖子")
+            log_info(f"초기 게시물 {len(initial_actions)}건을 게시했습니다")
     
     # 记录 round 0 结束
     if action_logger:
@@ -1420,7 +1420,7 @@ async def run_reddit_simulation(
         original_rounds = total_rounds
         total_rounds = min(total_rounds, max_rounds)
         if total_rounds < original_rounds:
-            log_info(f"轮数已截断: {original_rounds} -> {total_rounds} (max_rounds={max_rounds})")
+            log_info(f"라운드 수를 제한했습니다: {original_rounds} -> {total_rounds} (max_rounds={max_rounds})")
     
     start_time = datetime.now()
     
@@ -1428,7 +1428,7 @@ async def run_reddit_simulation(
         # 检查是否收到退出信号
         if _shutdown_event and _shutdown_event.is_set():
             if main_logger:
-                main_logger.info(f"收到退出信号，在第 {round_num + 1} 轮停止模拟")
+                main_logger.info(f"종료 신호를 받아 {round_num + 1}라운드에서 시뮬레이션을 중지합니다")
             break
         
         simulated_minutes = round_num * minutes_per_round
@@ -1475,7 +1475,7 @@ async def run_reddit_simulation(
         
         if (round_num + 1) % 20 == 0:
             progress = (round_num + 1) / total_rounds * 100
-            log_info(f"Day {simulated_day}, {simulated_hour:02d}:00 - Round {round_num + 1}/{total_rounds} ({progress:.1f}%)")
+            log_info(f"{simulated_day}일차 {simulated_hour:02d}:00 - {round_num + 1}/{total_rounds}라운드 ({progress:.1f}%)")
     
     # 注意：不关闭环境，保留给Interview使用
     
@@ -1484,7 +1484,7 @@ async def run_reddit_simulation(
     
     result.total_actions = total_actions
     elapsed = (datetime.now() - start_time).total_seconds()
-    log_info(f"模拟循环完成! 耗时: {elapsed:.1f}秒, 总动作: {total_actions}")
+    log_info(f"시뮬레이션 루프가 완료되었습니다. 소요 시간: {elapsed:.1f}초, 총 동작 수: {total_actions}")
     
     return result
 

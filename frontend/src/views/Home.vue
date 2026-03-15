@@ -5,7 +5,7 @@
       <div class="nav-brand">MIROFISH</div>
       <div class="nav-links">
         <a href="https://github.com/666ghj/MiroFish" target="_blank" class="github-link">
-          访问我们的Github主页 <span class="arrow">↗</span>
+          GitHub 홈페이지 방문 <span class="arrow">↗</span>
         </a>
       </div>
     </nav>
@@ -15,21 +15,21 @@
       <section class="hero-section">
         <div class="hero-left">
           <div class="tag-row">
-            <span class="orange-tag">简洁通用的群体智能引擎</span>
-            <span class="version-text">/ v0.1-预览版</span>
+            <span class="orange-tag">간결하고 범용적인 집단 지성 엔진</span>
+            <span class="version-text">/ v0.1-미리보기</span>
           </div>
           
           <h1 class="main-title">
-            上传任意报告<br>
-            <span class="gradient-text">即刻推演未来</span>
+            보고서를 업로드하면<br>
+            <span class="gradient-text">즉시 미래를 시뮬레이션</span>
           </h1>
           
           <div class="hero-desc">
             <p>
-              即使只有一段文字，<span class="highlight-bold">MiroFish</span> 也能基于其中的现实种子，全自动生成与之对应的至多<span class="highlight-orange">百万级Agent</span>构成的平行世界。通过上帝视角注入变量，在复杂的群体交互中寻找动态环境下的<span class="highlight-code">“局部最优解”</span>
+              단 하나의 텍스트만으로도 <span class=”highlight-bold”>MiroFish</span>는 현실의 씨앗을 바탕으로 최대 <span class=”highlight-orange”>백만 에이전트</span>로 구성된 평행 세계를 완전 자동으로 생성합니다. 신의 시점에서 변수를 주입하고, 복잡한 집단 상호작용 속에서 동적 환경의 <span class=”highlight-code”>”국소 최적해”</span>를 탐색합니다
             </p>
             <p class="slogan-text">
-              让未来在 Agent 群中预演，让决策在百战后胜出<span class="blinking-cursor">_</span>
+              에이전트 군 속에서 미래를 예행 연습하고, 수많은 시뮬레이션 끝에 최선의 결정을 이끌어냅니다<span class="blinking-cursor">_</span>
             </p>
           </div>
            
@@ -53,65 +53,65 @@
         <!-- 左栏：状态与步骤 -->
         <div class="left-panel">
           <div class="panel-header">
-            <span class="status-dot">■</span> 系统状态
+            <span class="status-dot">■</span> 시스템 상태
           </div>
           
-          <h2 class="section-title">准备就绪</h2>
+          <h2 class="section-title">준비 완료</h2>
           <p class="section-desc">
-            预测引擎待命中，可上传多份非结构化数据以初始化模拟序列
+            예측 엔진 대기 중 — 다수의 비정형 데이터를 업로드하여 시뮬레이션 시퀀스를 초기화할 수 있습니다
           </p>
           
           <!-- 数据指标卡片 -->
           <div class="metrics-row">
             <div class="metric-card">
-              <div class="metric-value">低成本</div>
-              <div class="metric-label">常规模拟平均5$/次</div>
+              <div class="metric-value">저비용</div>
+              <div class="metric-label">일반 시뮬레이션 평균 $5/회</div>
             </div>
             <div class="metric-card">
-              <div class="metric-value">高可用</div>
-              <div class="metric-label">最多百万级Agent模拟</div>
+              <div class="metric-value">고가용성</div>
+              <div class="metric-label">최대 백만 규모의 에이전트 시뮬레이션</div>
             </div>
           </div>
 
           <!-- 项目模拟步骤介绍 (新增区域) -->
           <div class="steps-container">
             <div class="steps-header">
-               <span class="diamond-icon">◇</span> 工作流序列
+               <span class="diamond-icon">◇</span> 워크플로우 시퀀스
             </div>
             <div class="workflow-list">
               <div class="workflow-item">
                 <span class="step-num">01</span>
                 <div class="step-info">
-                  <div class="step-title">图谱构建</div>
-                  <div class="step-desc">现实种子提取 & 个体与群体记忆注入 & GraphRAG构建</div>
+                  <div class="step-title">그래프 구축</div>
+                  <div class="step-desc">현실 씨앗 추출 & 개체·집단 기억 주입 & GraphRAG 구축</div>
                 </div>
               </div>
               <div class="workflow-item">
                 <span class="step-num">02</span>
                 <div class="step-info">
-                  <div class="step-title">环境搭建</div>
-                  <div class="step-desc">实体关系抽取 & 人设生成 & 环境配置Agent注入仿真参数</div>
+                  <div class="step-title">환경 구성</div>
+                  <div class="step-desc">엔티티 관계 추출 & 페르소나 생성 & 환경 구성 에이전트 파라미터 주입</div>
                 </div>
               </div>
               <div class="workflow-item">
                 <span class="step-num">03</span>
                 <div class="step-info">
-                  <div class="step-title">开始模拟</div>
-                  <div class="step-desc">双平台并行模拟 & 自动解析预测需求 & 动态更新时序记忆</div>
+                  <div class="step-title">시뮬레이션 시작</div>
+                  <div class="step-desc">이중 플랫폼 병렬 시뮬레이션 & 예측 요구사항 자동 분석 & 동적 시계열 메모리 업데이트</div>
                 </div>
               </div>
               <div class="workflow-item">
                 <span class="step-num">04</span>
                 <div class="step-info">
-                  <div class="step-title">报告生成</div>
-                  <div class="step-desc">ReportAgent拥有丰富的工具集与模拟后环境进行深度交互</div>
+                  <div class="step-title">보고서 생성</div>
+                  <div class="step-desc">보고서 에이전트가 풍부한 도구를 활용해 시뮬레이션 후 환경과 심층 상호작용</div>
                 </div>
               </div>
               <div class="workflow-item">
                 <span class="step-num">05</span>
                 <div class="step-info">
-                  <div class="step-title">深度互动</div>
-                  <div class="step-desc">与模拟世界中的任意一位进行对话 & 与ReportAgent进行对话</div>
+                  <div class="step-title">심층 상호작용</div>
+                  <div class="step-desc">시뮬레이션 세계 속 누구와도 대화 & 보고서 에이전트와 대화</div>
                 </div>
               </div>
             </div>
@@ -120,12 +120,21 @@
 
         <!-- 右栏：交互控制台 -->
         <div class="right-panel">
+          <!-- 탭 스위처 -->
+          <div class="tab-switcher">
+            <button :class="['tab-btn', { active: activeTab === 'upload' }]" @click="activeTab = 'upload'">파일 업로드</button>
+            <button :class="['tab-btn', { active: activeTab === 'research' }]" @click="activeTab = 'research'">자동 조사</button>
+          </div>
+
           <div class="console-box">
+            <!-- ===== 파일 업로드 탭 ===== -->
+            <template v-if="activeTab === 'upload'">
+
             <!-- 上传区域 -->
             <div class="console-section">
               <div class="console-header">
-                <span class="console-label">01 / 现实种子</span>
-                <span class="console-meta">支持格式: PDF, MD, TXT</span>
+                <span class="console-label">01 / 현실 씨앗</span>
+                <span class="console-meta">지원 형식: PDF, MD, TXT</span>
               </div>
               
               <div 
@@ -148,8 +157,8 @@
                 
                 <div v-if="files.length === 0" class="upload-placeholder">
                   <div class="upload-icon">↑</div>
-                  <div class="upload-title">拖拽文件上传</div>
-                  <div class="upload-hint">或点击浏览文件系统</div>
+                  <div class="upload-title">파일을 드래그하여 업로드</div>
+                  <div class="upload-hint">또는 클릭하여 파일 탐색</div>
                 </div>
                 
                 <div v-else class="file-list">
@@ -164,38 +173,117 @@
 
             <!-- 分割线 -->
             <div class="console-divider">
-              <span>输入参数</span>
+              <span>파라미터 입력</span>
             </div>
 
             <!-- 输入区域 -->
             <div class="console-section">
               <div class="console-header">
-                <span class="console-label">>_ 02 / 模拟提示词</span>
+                <span class="console-label">>_ 02 / 시뮬레이션 프롬프트</span>
               </div>
               <div class="input-wrapper">
                 <textarea
                   v-model="formData.simulationRequirement"
                   class="code-input"
-                  placeholder="// 用自然语言输入模拟或预测需求（例.武大若发布撤销肖某处分的公告，会引发什么舆情走向）"
+                  placeholder="// 자연어로 시뮬레이션 또는 예측 요구사항을 입력하세요"
                   rows="6"
                   :disabled="loading"
                 ></textarea>
-                <div class="model-badge">引擎: MiroFish-V1.0</div>
+                <div class="model-badge">엔진: MiroFish-V1.0</div>
               </div>
             </div>
 
             <!-- 启动按钮 -->
             <div class="console-section btn-section">
-              <button 
+              <button
                 class="start-engine-btn"
                 @click="startSimulation"
                 :disabled="!canSubmit || loading"
               >
-                <span v-if="!loading">启动引擎</span>
-                <span v-else>初始化中...</span>
+                <span v-if="!loading">엔진 시작</span>
+                <span v-else>초기화 중...</span>
                 <span class="btn-arrow">→</span>
               </button>
             </div>
+
+            </template><!-- end upload tab -->
+
+            <!-- ===== 자동 조사 탭 ===== -->
+            <template v-else>
+
+            <!-- 주제 입력 -->
+            <div class="console-section">
+              <div class="console-header">
+                <span class="console-label">>_ 웹 리서치 주제</span>
+                <span class="console-meta">DuckDuckGo + LLM</span>
+              </div>
+              <div class="input-wrapper">
+                <textarea
+                  v-model="researchTopic"
+                  class="code-input"
+                  placeholder="// 조사할 주제를 입력하세요&#10;// 예: 삼성전자 2025년 실적 전망"
+                  rows="3"
+                  :disabled="researchLoading"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- 조사 시작 버튼 -->
+            <div class="console-section btn-section">
+              <button
+                class="start-engine-btn"
+                @click="startResearchTask"
+                :disabled="!researchTopic.trim() || researchLoading"
+              >
+                <span v-if="!researchLoading">조사 시작</span>
+                <span v-else>조사 중...</span>
+                <span class="btn-arrow">→</span>
+              </button>
+            </div>
+
+            <!-- 진행 로그 -->
+            <div v-if="researchProgress.length > 0 || researchLoading" class="console-section">
+              <div class="progress-log">
+                <div v-for="(msg, i) in researchProgress" :key="i" class="progress-line">{{ msg }}</div>
+                <div v-if="researchLoading" class="progress-line progress-blink">⟳ 처리 중...</div>
+              </div>
+            </div>
+
+            <!-- 오류 -->
+            <div v-if="researchError" class="console-section">
+              <div class="research-error">{{ researchError }}</div>
+            </div>
+
+            <!-- 완료: 시뮬레이션 요구사항 + 시작 버튼 -->
+            <template v-if="researchResult">
+              <div class="console-section">
+                <div class="result-badge">✓ {{ researchResult.filename }}</div>
+              </div>
+              <div class="console-divider"><span>시뮬레이션 요구사항</span></div>
+              <div class="console-section">
+                <div class="input-wrapper">
+                  <textarea
+                    v-model="formData.simulationRequirement"
+                    class="code-input"
+                    placeholder="// 시뮬레이션 또는 예측 요구사항을 입력하세요"
+                    rows="4"
+                  ></textarea>
+                </div>
+              </div>
+              <div class="console-section btn-section">
+                <button
+                  class="start-engine-btn"
+                  @click="startWithResearchFile"
+                  :disabled="!formData.simulationRequirement.trim()"
+                >
+                  이 보고서로 시뮬레이션 시작
+                  <span class="btn-arrow">→</span>
+                </button>
+              </div>
+            </template>
+
+            </template><!-- end research tab -->
+
           </div>
         </div>
       </section>
@@ -210,12 +298,20 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import HistoryDatabase from '../components/HistoryDatabase.vue'
+import { startResearch, getResearchStatus } from '../api/research'
 
 const router = useRouter()
 
 // 表单数据
 const formData = ref({
-  simulationRequirement: ''
+  simulationRequirement: '',
+  // Financial Workbench 확장
+  analysisMode: 'parallel',       // "parallel" | "financial_workbench"
+  analysisQuestion: '',
+  selectedPerspective: '',        // "bullish" | "bearish" | "contrarian"
+  audienceScope: 'non_personalized',
+  confidentialityMode: 'stateless_cloud',
+  citationPolicyAck: false,
 })
 
 // 文件列表
@@ -280,6 +376,62 @@ const removeFile = (index) => {
   files.value.splice(index, 1)
 }
 
+// 탭 상태
+const activeTab = ref('upload') // 'upload' | 'research'
+
+// 자동 조사 상태
+const researchTopic = ref('')
+const researchLoading = ref(false)
+const researchProgress = ref([])
+const researchResult = ref(null)
+const researchError = ref('')
+let researchPollingId = null
+
+const startResearchTask = async () => {
+  if (!researchTopic.value.trim() || researchLoading.value) return
+  researchLoading.value = true
+  researchProgress.value = []
+  researchResult.value = null
+  researchError.value = ''
+
+  try {
+    const res = await startResearch(researchTopic.value.trim())
+    const taskId = res.task_id
+    researchPollingId = setInterval(async () => {
+      try {
+        const task = await getResearchStatus(taskId)
+        researchProgress.value = task.progress || []
+        if (task.status === 'completed') {
+          clearInterval(researchPollingId)
+          researchLoading.value = false
+          researchResult.value = task.result
+        } else if (task.status === 'failed') {
+          clearInterval(researchPollingId)
+          researchLoading.value = false
+          researchError.value = task.error || '조사 중 오류가 발생했습니다'
+        }
+      } catch (e) {
+        clearInterval(researchPollingId)
+        researchLoading.value = false
+        researchError.value = '상태 조회 실패: ' + (e?.message || '')
+      }
+    }, 2000)
+  } catch (e) {
+    researchLoading.value = false
+    researchError.value = '조사 시작 실패: ' + (e?.response?.data?.error || e?.message || '')
+  }
+}
+
+const startWithResearchFile = () => {
+  if (!researchResult.value || !formData.value.simulationRequirement.trim()) return
+  import('../store/pendingUpload.js').then(({ setPendingUpload }) => {
+    setPendingUpload([], formData.value.simulationRequirement, {
+      serverFilePaths: [researchResult.value.file_path],
+    })
+    router.push({ name: 'Process', params: { projectId: 'new' } })
+  })
+}
+
 // 滚动到底部
 const scrollToBottom = () => {
   window.scrollTo({
@@ -291,11 +443,18 @@ const scrollToBottom = () => {
 // 开始模拟 - 立即跳转，API调用在Process页面进行
 const startSimulation = () => {
   if (!canSubmit.value || loading.value) return
-  
-  // 存储待上传的数据
+
+  // 存储待上传的数据 (Financial Workbench 확장 필드 포함)
   import('../store/pendingUpload.js').then(({ setPendingUpload }) => {
-    setPendingUpload(files.value, formData.value.simulationRequirement)
-    
+    setPendingUpload(files.value, formData.value.simulationRequirement, {
+      analysisMode: formData.value.analysisMode,
+      analysisQuestion: formData.value.analysisQuestion,
+      selectedPerspective: formData.value.selectedPerspective,
+      audienceScope: formData.value.audienceScope,
+      confidentialityMode: formData.value.confidentialityMode,
+      citationPolicyAck: formData.value.citationPolicyAck,
+    })
+
     // 立即跳转到Process页面（使用特殊标识表示新建项目）
     router.push({
       name: 'Process',
@@ -865,6 +1024,90 @@ const startSimulation = () => {
   0% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.2); }
   70% { box-shadow: 0 0 0 6px rgba(0, 0, 0, 0); }
   100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+}
+
+/* 탭 스위처 */
+.tab-switcher {
+  display: flex;
+  margin-bottom: 8px;
+  border: 1px solid #CCC;
+  overflow: hidden;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 10px 16px;
+  background: #FAFAFA;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #999;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.5px;
+}
+
+.tab-btn + .tab-btn {
+  border-left: 1px solid #CCC;
+}
+
+.tab-btn.active {
+  background: var(--black);
+  color: var(--white);
+}
+
+.tab-btn:hover:not(.active) {
+  background: #F0F0F0;
+  color: #555;
+}
+
+/* 진행 로그 */
+.progress-log {
+  background: #0D1117;
+  border: 1px solid #30363D;
+  padding: 14px 16px;
+  max-height: 180px;
+  overflow-y: auto;
+  border-radius: 2px;
+}
+
+.progress-line {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #58A6FF;
+  line-height: 1.7;
+}
+
+@keyframes blink-text {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.progress-blink {
+  color: #7EE787;
+  animation: blink-text 1.2s ease-in-out infinite;
+}
+
+/* 오류 */
+.research-error {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: #CF222E;
+  background: #FFF0F0;
+  border: 1px solid #FFCDD2;
+  padding: 10px 14px;
+}
+
+/* 완료 배지 */
+.result-badge {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: #1A7F37;
+  background: #F0FFF4;
+  border: 1px solid #C6E6CB;
+  padding: 10px 14px;
+  font-weight: 600;
 }
 
 /* 响应式适配 */
